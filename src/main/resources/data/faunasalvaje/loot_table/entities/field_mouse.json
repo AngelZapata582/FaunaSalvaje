@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:entity",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "minecraft:string",
+					"condition": { "type": "minecraft:random_chance", "chance": 0.2 }
+				}
+			]
+		}
+	],
+	"random_sequence": "faunasalvaje:entities/field_mouse"
+}

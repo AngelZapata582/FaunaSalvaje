@@ -1,0 +1,8 @@
+{
+	"type": "minecraft:smelting",
+	"category": "food",
+	"cookingtime": 200,
+	"experience": 0.35,
+	"ingredient": "faunasalvaje:raw_venison",
+	"result": { "id": "faunasalvaje:cooked_venison" }
+}

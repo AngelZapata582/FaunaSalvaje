@@ -1,0 +1,12 @@
+{
+	"entity.deer.ambient": { "subtitle": "subtitles.faunasalvaje.deer.ambient", "sounds": [{ "name": "minecraft:entity.goat.ambient", "type": "event", "pitch": 1.3 }] },
+	"entity.deer.hurt": { "subtitle": "subtitles.faunasalvaje.deer.hurt", "sounds": [{ "name": "minecraft:entity.goat.hurt", "type": "event", "pitch": 1.2 }] },
+	"entity.deer.death": { "subtitle": "subtitles.faunasalvaje.deer.death", "sounds": [{ "name": "minecraft:entity.goat.death", "type": "event" }] },
+	"entity.brown_bear.ambient": { "subtitle": "subtitles.faunasalvaje.brown_bear.ambient", "sounds": [{ "name": "minecraft:entity.polar_bear.ambient", "type": "event", "pitch": 0.8 }] },
+	"entity.brown_bear.hurt": { "subtitle": "subtitles.faunasalvaje.brown_bear.hurt", "sounds": [{ "name": "minecraft:entity.polar_bear.hurt", "type": "event", "pitch": 0.8 }] },
+	"entity.brown_bear.death": { "subtitle": "subtitles.faunasalvaje.brown_bear.death", "sounds": [{ "name": "minecraft:entity.polar_bear.death", "type": "event", "pitch": 0.8 }] },
+	"entity.brown_bear.warning": { "subtitle": "subtitles.faunasalvaje.brown_bear.warning", "sounds": [{ "name": "minecraft:entity.polar_bear.warning", "type": "event", "pitch": 0.8 }] },
+	"entity.field_mouse.ambient": { "subtitle": "subtitles.faunasalvaje.field_mouse.ambient", "sounds": [{ "name": "minecraft:entity.silverfish.ambient", "type": "event", "pitch": 1.6 }] },
+	"entity.field_mouse.hurt": { "subtitle": "subtitles.faunasalvaje.field_mouse.hurt", "sounds": [{ "name": "minecraft:entity.silverfish.hurt", "type": "event", "pitch": 1.6 }] },
+	"entity.field_mouse.death": { "subtitle": "subtitles.faunasalvaje.field_mouse.death", "sounds": [{ "name": "minecraft:entity.silverfish.death", "type": "event", "pitch": 1.6 }] }
+}

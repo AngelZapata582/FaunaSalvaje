@@ -1,0 +1,77 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// Versión = <mod_version>.<n.º de commits>, como en los otros mods. Con cambios sin commitear ya lleva el siguiente.
+def gitOutput = { List<String> args ->
+	providers.exec {
+		commandLine(["git"] + args)
+		ignoreExitValue = true
+	}.standardOutput.asText.get().trim()
+}
+def updateNumber = (gitOutput(["rev-list", "--count", "HEAD"]) ?: "0") as int
+if (gitOutput(["status", "--porcelain", "--untracked-files=no"])) {
+	updateNumber++
+}
+version = "${project.mod_version}.${updateNumber}"
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"faunasalvaje" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+fabricApi {
+	configureTests {
+		// Tests en un mundo real: ./gradlew runClientGameTest (capturas en build/run/clientGameTest/screenshots).
+		createSourceSet = true
+		modId = "faunasalvaje-test"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+
+	// El español se escribe una vez (es_mx) y vale para todas sus variantes de Minecraft.
+	["es_es", "es_ar", "es_cl", "es_ec", "es_uy", "es_ve"].each { locale ->
+		from("src/main/resources/assets/faunasalvaje/lang/es_mx.json") {
+			into "assets/faunasalvaje/lang"
+			rename { "${locale}.json" }
+		}
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

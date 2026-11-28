@@ -1,0 +1,8 @@
+{
+	"type": "minecraft:smelting",
+	"category": "food",
+	"cookingtime": 200,
+	"experience": 0.35,
+	"ingredient": "faunasalvaje:raw_bear_meat",
+	"result": { "id": "faunasalvaje:cooked_bear_meat" }
+}

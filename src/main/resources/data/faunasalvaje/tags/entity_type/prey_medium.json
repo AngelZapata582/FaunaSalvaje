@@ -1,0 +1,9 @@
+{
+	"values": [
+		"faunasalvaje:deer",
+		{ "id": "faunasalvaje:boar", "required": false },
+		"minecraft:goat",
+		"minecraft:sheep",
+		"minecraft:pig"
+	]
+}
