@@ -1,0 +1,7 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": { "S": "faunasalvaje:caiman_scale" },
+	"pattern": ["S S", "S S"],
+	"result": { "count": 1, "id": "faunasalvaje:caiman_boots" }
+}

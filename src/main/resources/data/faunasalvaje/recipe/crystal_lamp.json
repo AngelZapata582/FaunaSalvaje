@@ -1,0 +1,7 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": { "C": "faunasalvaje:crystal_shard", "T": "minecraft:torch" },
+	"pattern": [" C ", "CTC", " C "],
+	"result": { "count": 1, "id": "faunasalvaje:crystal_lamp" }
+}

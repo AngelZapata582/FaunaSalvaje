@@ -1,0 +1,7 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": { "#": "minecraft:stick", "T": "faunasalvaje:boar_tusk" },
+	"pattern": ["  T", " # ", "#  "],
+	"result": { "count": 1, "id": "faunasalvaje:tusk_spear" }
+}

@@ -1,7 +1,7 @@
 {
 	"values": [
 		"faunasalvaje:deer",
-		{ "id": "faunasalvaje:alpaca", "required": false },
-		{ "id": "faunasalvaje:boar", "required": false }
+		"faunasalvaje:alpaca",
+		"faunasalvaje:boar"
 	]
 }

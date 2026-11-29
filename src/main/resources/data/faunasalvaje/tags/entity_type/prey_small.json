@@ -3,7 +3,7 @@
 		"faunasalvaje:field_mouse",
 		"minecraft:rabbit",
 		"minecraft:chicken",
-		{ "id": "faunasalvaje:butterfly", "required": false },
-		{ "id": "faunasalvaje:lanternbug", "required": false }
+		"faunasalvaje:butterfly",
+		"faunasalvaje:lanternbug"
 	]
 }

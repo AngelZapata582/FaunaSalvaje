@@ -240,7 +240,7 @@ public class EcosystemClientGameTest implements FabricClientGameTest {
 				}
 			}
 			level.setBlockAndUpdate(base.offset(4, -1, 2), Blocks.WATER.defaultBlockState());
-			return spawn(s, ModEntities.FIELD_MOUSE, base, -4, 0, 0, a -> { });
+			return spawn(s, ModEntities.FIELD_MOUSE, base, 0, 0, 0, a -> { });
 		});
 		int eaten = 0;
 		for (int i = 0; i < 90 && eaten == 0; i++) {

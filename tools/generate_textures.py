@@ -368,6 +368,623 @@ def items() -> None:
         grid_item(EGG, pal, 20 + i, 0.05).save(ITEM / f"{name}_spawn_egg.png")
 
 
+# ==================================================================================================
+# Fase 2
+# ==================================================================================================
+BLOCK = ASSETS / "block"
+CLEAR: Color = (0, 0, 0, 0)
+
+
+def spots(face: Face, color: Color, count: int, rng: random.Random) -> None:
+    for _ in range(count):
+        face.px(rng.randrange(face.w), rng.randrange(face.h), color)
+
+
+# ---- Jabalí (BoarModel, 64x64) ----
+BOAR = hexc("#4A3728")
+BOAR_HAIR = hexc("#2E2118")
+
+
+def boar(piglet: bool, sleeping: bool) -> Tex:
+    t = Tex(64, 64, 41 if not piglet else 42)
+    fur = mix(BOAR, hexc("#8A6A48"), 0.45) if piglet else BOAR
+    body = t.box(0, 0, 8, 8, 14, fur, top=BOAR_HAIR, bottom=shade(fur, 0.8), noise=0.1)
+    if piglet:
+        # Rayas claras de jabato a lo largo del cuerpo.
+        for f in (body.right, body.left):
+            for y in (1, 3, 5):
+                f.rows(y, y + 1, hexc("#C8A878"), 0.04)
+        for x in (1, 3, 4, 6):
+            for z in range(14):
+                body.top.px(x, z, hexc("#C8A878"))
+    t.box(0, 48, 2, 2, 11, BOAR_HAIR, noise=0.12)
+    head = t.box(0, 22, 7, 7, 6, fur, top=shade(fur, 0.85), noise=0.1)
+    eyes(head.front, 2, (1, 5), sleeping, hexc("#0E0906"), shade(fur, 0.7))
+    snout = t.box(28, 22, 4, 3, 3, hexc("#6B4E3C"), noise=0.05)
+    snout.front.fill(hexc("#8A6A5A"), 0.03)
+    snout.front.px(1, 1, hexc("#2A1A14"))
+    snout.front.px(2, 1, hexc("#2A1A14"))
+    t.box(44, 22, 1, 2, 1, hexc("#EDE4CF"), noise=0.03)
+    t.box(50, 22, 2, 2, 1, shade(fur, 0.8))
+    leg = t.box(0, 36, 3, 7, 3, shade(fur, 0.9), bottom=hexc("#1E1612"), noise=0.08)
+    for f in leg.sides:
+        f.rows(-1, 0, hexc("#1E1612"), 0.02)
+    t.box(14, 36, 1, 4, 1, BOAR_HAIR)
+    return t
+
+
+# ---- Búho (OwlModel, 64x32) ----
+OWL = hexc("#7A5C3E")
+OWL_CHEST = hexc("#C9B08A")
+AMBER = hexc("#E5A019")
+
+
+def owl(sleeping: bool) -> Tex:
+    t = Tex(64, 32, 51)
+    rng = random.Random(52)
+    body = t.box(0, 0, 6, 8, 5, OWL, noise=0.08)
+    body.front.fill(OWL_CHEST, 0.05)
+    for _ in range(14):
+        body.front.px(rng.randrange(6), rng.randrange(8), shade(OWL, 0.9))
+    head = t.box(22, 0, 7, 5, 6, OWL, noise=0.08)
+    face = head.front
+    # Disco facial claro con dos ojos grandes ámbar.
+    face.fill(mix(OWL_CHEST, OWL, 0.25), 0.04)
+    for (x, y) in ((1, 1), (2, 1), (1, 2), (2, 2), (4, 1), (5, 1), (4, 2), (5, 2)):
+        face.px(x, y, shade(OWL, 0.75) if sleeping else AMBER)
+    if not sleeping:
+        face.px(2, 2, hexc("#111111"))
+        face.px(4, 2, hexc("#111111"))
+    else:
+        for x in (1, 2, 4, 5):
+            face.px(x, 2, shade(OWL, 0.6))
+    t.box(48, 0, 2, 2, 1, shade(OWL, 0.85))
+    t.box(48, 4, 1, 2, 1, hexc("#3A3A3A"), noise=0.0)
+    wing = t.box(0, 13, 1, 7, 4, shade(OWL, 0.92), noise=0.1)
+    for f in (wing.right, wing.left):
+        for y in (2, 4, 6):
+            f.rows(y, y + 1, shade(OWL, 0.75), 0.05)
+    t.box(12, 13, 4, 1, 3, shade(OWL, 0.85))
+    t.box(12, 18, 1, 2, 1, hexc("#C9A040"), noise=0.0)
+    return t
+
+
+# ---- Caimán (CaimanModel, 64x64) ----
+CAIMAN = hexc("#4F5B2E")
+CAIMAN_BELLY = hexc("#B8B07A")
+TOOTH = hexc("#EEE8D5")
+
+
+def caiman(sleeping: bool) -> Tex:
+    t = Tex(64, 64, 61)
+    rng = random.Random(62)
+    body = t.box(0, 0, 8, 4, 16, CAIMAN, bottom=CAIMAN_BELLY, noise=0.1)
+    # Escamas: hileras de "escudos" oscuros en el lomo.
+    for z in range(0, 16, 2):
+        for x in (1, 3, 4, 6):
+            body.top.px(x, z, shade(CAIMAN, 0.7))
+    for f in (body.right, body.left):
+        f.rows(-1, 0, CAIMAN_BELLY, 0.04)
+    head = t.box(0, 20, 6, 3, 4, CAIMAN, bottom=CAIMAN_BELLY, noise=0.08)
+    snout = t.box(20, 20, 4, 2, 7, CAIMAN, bottom=CAIMAN_BELLY, noise=0.08)
+    for f in (snout.right, snout.left):
+        for z in range(0, 7, 2):
+            f.px(z, 1, TOOTH)
+    snout.front.px(1, 0, hexc("#1A1E10"))
+    snout.front.px(2, 0, hexc("#1A1E10"))
+    eye = t.box(44, 20, 2, 1, 2, CAIMAN)
+    for f in (eye.right, eye.left, eye.front):
+        f.px(0, 0, shade(CAIMAN, 0.6) if sleeping else hexc("#D8C040"))
+    jaw = t.box(0, 30, 4, 1, 7, CAIMAN_BELLY, top=hexc("#C06060"), noise=0.05)
+    for f in (jaw.right, jaw.left):
+        for z in range(1, 7, 2):
+            f.px(z, 0, TOOTH)
+    tail = t.box(0, 40, 5, 3, 10, CAIMAN, bottom=CAIMAN_BELLY, noise=0.1)
+    for z in range(0, 10, 2):
+        tail.top.px(2, z, shade(CAIMAN, 0.7))
+    tip = t.box(32, 40, 3, 2, 8, CAIMAN, bottom=CAIMAN_BELLY, noise=0.1)
+    for z in range(0, 8, 2):
+        tip.top.px(1, z, shade(CAIMAN, 0.7))
+    t.box(44, 24, 3, 3, 3, shade(CAIMAN, 0.9), bottom=CAIMAN_BELLY)
+    spots(body.right, shade(CAIMAN, 1.15), 6, rng)
+    spots(body.left, shade(CAIMAN, 1.15), 6, rng)
+    return t
+
+
+# ---- Mariposa (ButterflyModel, 32x32) ----
+BUTTERFLIES = {
+    "monarch": ("#E8761E", "#1A1410", "#F6EEDF"),
+    "blue": ("#3D7FE0", "#14203A", "#BFD8FF"),
+    "yellow": ("#F2D43A", "#3A2E10", "#FFF6C0"),
+    "white": ("#F2EFE6", "#6A6A6A", "#FFFFFF"),
+    "purple": ("#9A5BD6", "#24123A", "#E6CCFF"),
+}
+
+
+def butterfly(name: str) -> Tex:
+    wing_hex, edge_hex, dot_hex = BUTTERFLIES[name]
+    wing, edge, dot = hexc(wing_hex), hexc(edge_hex), hexc(dot_hex)
+    t = Tex(32, 32, 70 + list(BUTTERFLIES).index(name))
+    t.box(0, 0, 1, 1, 4, hexc("#2A2218"), noise=0.0)
+    t.rect(12, 0, 4, 3, hexc("#2A2218"), 0.0)  # antenas
+    for (u, v, w, d) in ((0, 6, 5, 3), (0, 10, 4, 3)):
+        # Alas de grosor 0: solo arriba (u+d, v) y abajo (u+d+w, v), w × d.
+        for face_x in (u + d, u + d + w):
+            t.rect(face_x, v, w, d, wing, 0.05)
+            for x in range(w):
+                t.img.putpixel((face_x + x, v), shade(edge, 1.0))
+                t.img.putpixel((face_x + x, v + d - 1), shade(edge, 1.0))
+            t.img.putpixel((face_x + w - 1, v + 1), edge)
+            t.img.putpixel((face_x + 1, v + 1), dot)
+            if w > 4:
+                t.img.putpixel((face_x + 3, v + 1), dot)
+    return t
+
+
+# ---- Farolillo (LanternbugModel, 32x32) ----
+BUG_BODY = hexc("#2B2A3D")
+BUG_GLOW = hexc("#C8FF6B")
+
+
+def lanternbug(glow: bool) -> Tex:
+    t = Tex(32, 32, 81)
+    if glow:
+        # Capa emisiva: solo el abdomen.
+        b = Box(t, 0, 6, 4, 4, 5)
+        for f in (b.right, b.left, b.back, b.bottom, b.top):
+            f.fill(BUG_GLOW, 0.04)
+        for f in (b.right, b.left, b.top):
+            f.rows(0, 1, CLEAR, 0)
+        return t
+    t.box(0, 0, 3, 3, 3, BUG_BODY, noise=0.08)
+    head = t.box(12, 0, 2, 2, 2, BUG_BODY, noise=0.05)
+    head.front.px(0, 0, hexc("#E8E070"))
+    head.front.px(1, 0, hexc("#E8E070"))
+    t.rect(20, 0, 2, 3, BUG_BODY, 0.0)
+    abd = t.box(0, 6, 4, 4, 5, mix(BUG_GLOW, BUG_BODY, 0.25), noise=0.05)
+    for f in (abd.right, abd.left, abd.top):
+        f.rows(0, 1, BUG_BODY, 0.05)
+    # Alas translúcidas (alfa parcial: el modelo usa render translúcido).
+    for x in range(4, 12):
+        for y in range(16, 20):
+            t.img.putpixel((x, y), (210, 225, 255, 110))
+    t.box(20, 4, 3, 2, 2, hexc("#1A1A26"), noise=0.0)
+    return t
+
+
+# ---- Alpaca (AlpacaModel, 64x64) ----
+ALPACAS = {
+    "white": ("#EDE7DA", "#C9BFAE"),
+    "brown": ("#8A5A36", "#6B4428"),
+    "black": ("#2C2622", "#1C1816"),
+    "gray": ("#8C8884", "#6E6A66"),
+    "cream": ("#E3CFA4", "#C4AE82"),
+}
+
+
+def alpaca(name: str) -> Tex:
+    wool_hex, skin_hex = ALPACAS[name]
+    skin = hexc(skin_hex)
+    t = Tex(64, 64, 90 + list(ALPACAS).index(name))
+    t.box(0, 0, 8, 8, 14, skin, noise=0.06)
+    t.box(44, 0, 4, 13, 4, skin, noise=0.06)
+    head = t.box(0, 22, 4, 4, 5, skin, noise=0.05)
+    eyes(head.front, 1, (0, 3), False, hexc("#14100C"), skin)
+    snout = t.box(18, 22, 3, 3, 2, mix(skin, hexc("#3A2C24"), 0.25), noise=0.04)
+    snout.front.px(1, 1, hexc("#2A1E18"))
+    ear = t.box(28, 22, 1, 3, 1, skin)
+    ear.front.fill(shade(skin, 0.8), 0.02)
+    leg = t.box(0, 36, 3, 9, 3, skin, bottom=hexc("#2E2620"))
+    for f in leg.sides:
+        f.rows(-1, 0, hexc("#2E2620"), 0.02)
+    t.box(14, 36, 2, 4, 2, hexc(wool_hex))
+    chest = t.box(36, 36, 3, 6, 6, hexc("#8A6038"), noise=0.08)
+    for f in chest.sides:
+        f.rows(1, 2, hexc("#4A3220"), 0.0)
+        f.px(1, 3, hexc("#C8B060"))
+    return t
+
+
+def fleece(color: Color, seed: int) -> Tex:
+    """Lana: mismas UV que el cuerpo/cuello/patas/cola/copete, con rizos (2 tonos)."""
+    t = Tex(64, 64, seed)
+    for (u, v, w, h, d) in ((0, 0, 8, 8, 14), (44, 0, 4, 11, 4), (0, 22, 4, 2, 4), (0, 36, 3, 5, 3), (14, 36, 2, 4, 2)):
+        b = t.box(u, v, w, h, d, color, top=shade(color, 1.05), bottom=shade(color, 0.85), noise=0.07)
+        rng = random.Random(seed + u + v)
+        for f in b.all:
+            spots(f, shade(color, 0.9), max(1, f.w * f.h // 6), rng)
+    return t
+
+
+# ---- Topo de cristal (CrystalMoleModel, 64x32) ----
+MOLE = hexc("#3B3B45")
+MOLE_PINK = hexc("#D98C9A")
+CRYSTAL = (180, 140, 242, 190)
+
+
+def crystal_mole(glow: bool) -> Tex:
+    t = Tex(64, 32, 101)
+    crystals = ((0, 18, 2, 3, 2), (8, 18, 3, 4, 3), (20, 18, 2, 5, 2))
+    if glow:
+        for (u, v, w, h, d) in crystals:
+            b = Box(t, u, v, w, h, d)
+            for f in b.all:
+                f.fill(hexc("#B48CF2"), 0.1)
+        return t
+    body = t.box(0, 0, 7, 7, 10, MOLE, noise=0.1)
+    head = t.box(34, 0, 5, 4, 3, MOLE, noise=0.08)
+    # Ciego: ojitos casi invisibles.
+    head.front.px(1, 1, shade(MOLE, 0.7))
+    head.front.px(3, 1, shade(MOLE, 0.7))
+    t.box(50, 0, 2, 2, 2, MOLE_PINK, noise=0.04)
+    claw = t.box(34, 8, 4, 1, 4, MOLE_PINK, noise=0.05)
+    for x in range(0, 4, 1):
+        claw.front.px(x, 0, hexc("#F0E0D0"))
+    t.box(50, 8, 2, 2, 2, shade(MOLE, 0.9))
+    for (u, v, w, h, d) in crystals:
+        b = Box(t, u, v, w, h, d)
+        for f in b.all:
+            for y in range(f.h):
+                for x in range(f.w):
+                    c = CRYSTAL if (x + y) % 3 else (220, 200, 255, 220)
+                    f.px(x, y, c)
+    spots(body.top, shade(MOLE, 1.2), 8, random.Random(5))
+    return t
+
+
+# ---- Serpiente de dunas (DuneSerpentModel, 64x32) ----
+SAND = hexc("#D4B483")
+BAND = hexc("#8A6A3D")
+
+
+def dune_serpent(sleeping: bool) -> Tex:
+    t = Tex(64, 32, 111)
+    head = t.box(0, 0, 5, 3, 5, SAND, top=mix(SAND, BAND, 0.3), noise=0.06)
+    for f in (head.right, head.left):
+        eyes(f, 0, (1,), sleeping, hexc("#1A1208"), BAND)
+    head.top.rows(0, 1, BAND, 0.04)
+    jaw = t.box(20, 0, 4, 1, 4, mix(SAND, hexc("#FFFFFF"), 0.2))
+    jaw.front.px(0, 0, TOOTH)
+    jaw.front.px(3, 0, TOOTH)
+    for (u, v, w, h, d) in ((0, 10, 4, 3, 5), (18, 10, 3, 2, 5), (34, 10, 2, 1, 5)):
+        b = t.box(u, v, w, h, d, SAND, bottom=mix(SAND, hexc("#FFF0D0"), 0.4), noise=0.06)
+        # Bandas oscuras a lo largo.
+        for f in (b.right, b.left):
+            for x in range(1, f.w, 3):
+                for y in range(f.h):
+                    f.px(x, y, BAND)
+        for z in range(1, d, 3):
+            for x in range(w):
+                b.top.px(x, z, BAND)
+    return t
+
+
+# ---- Equipo: botas de caimán (capa humanoide 64x32; las botas usan las piernas) ----
+def caiman_armor() -> Tex:
+    t = Tex(64, 32, 121)
+    leg = Box(t, 0, 16, 4, 12, 4)
+    for f in leg.sides:
+        f.rows(6, 12, CAIMAN, 0.1)
+        for x in range(f.w):
+            f.px(x, 6, shade(CAIMAN, 0.7))
+            if x % 2 == 0:
+                f.px(x, 9, CAIMAN_BELLY)
+    leg.bottom.fill(shade(CAIMAN, 0.7))
+    return t
+
+
+# ---- Bloques 16x16 ----
+def blocks() -> None:
+    lamp = Tex(16, 16, 131)
+    lamp.rect(0, 0, 16, 16, hexc("#8A6CC8"), 0.08)
+    rng = random.Random(132)
+    for _ in range(26):
+        x, y = rng.randrange(1, 15), rng.randrange(1, 15)
+        lamp.img.putpixel((x, y), hexc("#E6D8FF"))
+    for i in range(16):
+        for (x, y) in ((i, 0), (i, 15), (0, i), (15, i)):
+            lamp.img.putpixel((x, y), hexc("#4E3A78"))
+    lamp.save(BLOCK / "crystal_lamp.png")
+
+    jar = Tex(16, 16, 133)
+    # (0,0)-(4,4): el bicho que brilla; (0,7)-(8,16): vidrio de los lados; (8,0)-(14,8): tapa; (8,8)-(16,16): vidrio arriba/abajo.
+    jar.rect(0, 0, 4, 4, BUG_GLOW, 0.05)
+    for x in range(0, 8):
+        for y in range(7, 16):
+            edge = x in (0, 7) or y in (7, 15)
+            jar.img.putpixel((x, y), (200, 230, 220, 200) if edge else (190, 225, 215, 70))
+    jar.rect(8, 0, 6, 2, hexc("#8A6038"), 0.06)
+    jar.rect(8, 2, 6, 6, hexc("#A47448"), 0.06)
+    for x in range(8, 16):
+        for y in range(8, 16):
+            jar.img.putpixel((x, y), (190, 225, 215, 90))
+    jar.save(BLOCK / "lanternbug_jar.png")
+
+    egg = Tex(16, 16, 134)
+    egg.rect(0, 0, 9, 11, hexc("#E8DFC8"), 0.06)
+    spots(Face(egg, 0, 0, 9, 11), hexc("#B8A888"), 8, random.Random(135))
+    egg.save(BLOCK / "caiman_egg.png")
+
+
+# ---- Ítems de la fase 2 ----
+ACORN = [
+    "................",
+    "................",
+    "........s.......",
+    ".......s........",
+    ".....cccccc.....",
+    "....cCCCCCCc....",
+    "....cccccccc....",
+    ".....nNNNNn.....",
+    ".....nNNNNn.....",
+    ".....nNNHNn.....",
+    ".....nNNNNn.....",
+    "......nNNn......",
+    ".......nn.......",
+    "................",
+    "................",
+    "................",
+]
+TUSK = [
+    "................",
+    "..........tt....",
+    "...........tt...",
+    "............t...",
+    "............tt..",
+    "............tt..",
+    "...........ttt..",
+    "..........ttt...",
+    ".........ttt....",
+    "........ttT.....",
+    ".......ttT......",
+    "......tTT.......",
+    ".....bTT........",
+    "....bb..........",
+    "................",
+    "................",
+]
+TUSK_SPEAR = [
+    "...........tt...",
+    ".........tttt...",
+    "........ttTtt...",
+    ".......tTTtt....",
+    ".......ttttt....",
+    "........rrrr....",
+    ".......rrr......",
+    "......ss........",
+    ".....ss.........",
+    "....ss..........",
+    "...ss...........",
+    "..ss............",
+    ".ss.............",
+    "ss..............",
+    "s...............",
+    "................",
+]
+SCALE = [
+    "................",
+    "................",
+    "......gggg......",
+    "....ggGGGGgg....",
+    "...gGGGGGGGGg...",
+    "...gGGhGGhGGg...",
+    "..gGGGGGGGGGGg..",
+    "..gGhGGhGGhGGg..",
+    "..gGGGGGGGGGGg..",
+    "...gGGhGGhGGg...",
+    "...gGGGGGGGGg...",
+    "....ggGGGGgg....",
+    "......gggg......",
+    "................",
+    "................",
+    "................",
+]
+BOOTS = [
+    "................",
+    "................",
+    "................",
+    "..gggg....gggg..",
+    "..gGGg....gGGg..",
+    "..gGhg....gGhg..",
+    "..gGGg....gGGg..",
+    "..gGhg....gGhg..",
+    "..gGGg....gGGg..",
+    ".ggGGgg..ggGGgg.",
+    "gGGGGhg..gGGGGhg",
+    "gGhGGGg..gGhGGGg",
+    "ggggggg..ggggggg",
+    "................",
+    "................",
+    "................",
+]
+NET = [
+    "........wwwwww..",
+    ".......wnwnwnww.",
+    "......wnwnwnwnw.",
+    "......wwnwnwnww.",
+    "......wnwnwnwnw.",
+    "......wwnwnwnww.",
+    ".......wnwnwnw..",
+    "........wwwww...",
+    ".......s........",
+    "......s.........",
+    ".....s..........",
+    "....s...........",
+    "...s............",
+    "..s.............",
+    ".s..............",
+    "s...............",
+]
+JAR = [
+    "................",
+    "......cccc......",
+    "......CCCC......",
+    ".....gggggg.....",
+    "....g......g....",
+    "....g......g....",
+    "....g..ll..g....",
+    "....g.lLLl.g....",
+    "....g.lLLl.g....",
+    "....g..ll..g....",
+    "....g......g....",
+    "....g......g....",
+    "....gggggggg....",
+    "................",
+    "................",
+    "................",
+]
+WINGS_IN_JAR = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....ww..ww.....",
+    ".....wwwwww.....",
+    "......wwww......",
+    ".....wwwwww.....",
+    ".....ww..ww.....",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+SHARD = [
+    "................",
+    ".........p......",
+    "........pPp.....",
+    "........pPp.....",
+    ".......pPPLp....",
+    ".......pPPLp....",
+    "......pPPPLp....",
+    "......pPPPp.....",
+    ".....pPPPLp.....",
+    ".....pPPPp......",
+    "....pPPPp.......",
+    "....pPPp........",
+    ".....pp.........",
+    "................",
+    "................",
+    "................",
+]
+COMPASS = [
+    "................",
+    "......pppp......",
+    "....ppIIIIpp....",
+    "...pIIIIIIIIp...",
+    "...pIIIrIIIIp...",
+    "..pIIIIrrIIIIp..",
+    "..pIIIIrrIIIIp..",
+    "..pIIIIIwIIIIp..",
+    "..pIIIIwwIIIIp..",
+    "..pIIIIwIIIIIp..",
+    "...pIIIIIIIIp...",
+    "...pIIIIIIIIp...",
+    "....ppIIIIpp....",
+    "......pppp......",
+    "................",
+    "................",
+]
+SKIN = [
+    "................",
+    "................",
+    ".........ss.....",
+    "........sBBs....",
+    ".......sSSSs....",
+    "......sBBBs.....",
+    ".....sSSSs......",
+    "....sBBBs.......",
+    "...sSSSs........",
+    "..sBBBs.........",
+    "..sSSs..........",
+    "...ss...........",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+FANG = [
+    "................",
+    "................",
+    "......ffff......",
+    ".....fFFFFf.....",
+    ".....fFFFFf.....",
+    "......fFFf......",
+    "......fFFf......",
+    "......fFvf......",
+    ".......fv.......",
+    ".......fv.......",
+    ".......vV.......",
+    "........V.......",
+    "........v.......",
+    "................",
+    "................",
+    "................",
+]
+
+
+def spear_in_hand() -> Tex:
+    """32x32, como las lanzas vanilla en la mano: punta arriba a la izquierda y el asta en diagonal."""
+    t = Tex(32, 32, 141)
+    tusk, tusk_dark, wood, wrap = hexc("#EDE4CF"), hexc("#BFB49A"), hexc("#7A5532"), hexc("#4A3220")
+    shape = [
+        "###.....",
+        "####....",
+        ".#####..",
+        ".######.",
+        "..#####.",
+        "..#####.",
+        "...####.",
+    ]
+    for y, row in enumerate(shape):
+        for x, ch in enumerate(row):
+            if ch == "#":
+                t.img.putpixel((x, y), tusk if (x + y) % 4 else tusk_dark)
+    for i in range(6, 32):
+        for dx in (0, 1, 2):
+            x, y = i + dx - 1, i
+            if 0 <= x < 32:
+                c = wrap if i in (7, 8, 9) else shade(wood, 0.85 if dx == 2 else 1.0)
+                t.img.putpixel((x, y), c)
+    return t
+
+
+def items_phase2() -> None:
+    grid_item(ACORN, {"s": "#5A3E22", "c": "#6B4A2A", "C": "#8A6238", "n": "#7A4E26", "N": "#A06C38", "H": "#C8945A"}, 201).save(ITEM / "acorn.png")
+    grid_item(TUSK, {"t": "#BFB49A", "T": "#EDE4CF", "b": "#7A6A50"}, 202).save(ITEM / "boar_tusk.png")
+    grid_item(TUSK_SPEAR, {"t": "#BFB49A", "T": "#EDE4CF", "r": "#4A3220", "s": "#7A5532"}, 203).save(ITEM / "tusk_spear.png")
+    spear_in_hand().save(ITEM / "tusk_spear_in_hand.png")
+    grid_item(FEATHER, {"w": "#8A6A4A", "c": "#C9B08A", "q": "#4A3A2A"}, 204, 0.06).save(ITEM / "owl_feather.png")
+    scale_pal = {"g": "#2E3618", "G": "#4F5B2E", "h": "#7A8A48"}
+    grid_item(SCALE, scale_pal, 205).save(ITEM / "caiman_scale.png")
+    grid_item(BOOTS, scale_pal, 206).save(ITEM / "caiman_boots.png")
+    grid_item(NET, {"w": "#E8E2D0", "n": "#B8B0A0", "s": "#7A5532"}, 207, 0.03).save(ITEM / "bug_net.png")
+    jar_pal = {"c": "#8A6038", "C": "#A47448", "g": "#C8E8E0"}
+    grid_item(JAR, {**jar_pal, "l": "#9AD040", "L": "#C8FF6B"}, 208, 0.03).save(ITEM / "lanternbug_jar.png")
+    grid_item(JAR, {**jar_pal, "l": "#C8E8E0", "L": "#C8E8E0"}, 209, 0.03).save(ITEM / "caught_butterfly.png")
+    # Alas en gris claro: el modelo del ítem las tiñe con el color de la variante (custom_model_data).
+    grid_item(WINGS_IN_JAR, {"w": "#F0F0F0"}, 210, 0.05).save(ITEM / "caught_butterfly_wings.png")
+    grid_item(SHARD, {"p": "#5A3E9A", "P": "#B48CF2", "L": "#E6D8FF"}, 211).save(ITEM / "crystal_shard.png")
+    grid_item(COMPASS, {"p": "#5A3E9A", "I": "#2A2238", "r": "#E04040", "w": "#E6D8FF"}, 212, 0.03).save(ITEM / "ore_compass.png")
+    grid_item(SKIN, {"s": "#8A6A3D", "S": "#D4B483", "B": "#A8865A"}, 213).save(ITEM / "serpent_skin.png")
+    grid_item(FANG, {"f": "#BFB49A", "F": "#EDE4CF", "v": "#6AA030", "V": "#9AD040"}, 214).save(ITEM / "venom_fang.png")
+    eggs = {
+        "boar": ("#4A3728", "#2E2118"),
+        "owl": ("#7A5C3E", "#E5A019"),
+        "caiman": ("#4F5B2E", "#B8B07A"),
+        "butterfly": ("#E8761E", "#1A1410"),
+        "alpaca": ("#EDE7DA", "#8A5A36"),
+        "lanternbug": ("#2B2A3D", "#C8FF6B"),
+        "crystal_mole": ("#3B3B45", "#B48CF2"),
+        "dune_serpent": ("#D4B483", "#8A6A3D"),
+    }
+    for i, (name, (base, dots)) in enumerate(eggs.items()):
+        pal = {"o": "#" + "".join(f"{v:02x}" for v in shade(hexc(base), 0.55)[:3]), "B": base, "S": dots}
+        grid_item(EGG, pal, 230 + i, 0.05).save(ITEM / f"{name}_spawn_egg.png")
+
+
 def main() -> None:
     print("Texturas de entidades:")
     for sleeping in (False, True):
@@ -376,8 +993,27 @@ def main() -> None:
             deer(variant, sleeping).save(ENTITY / "deer" / f"deer_{variant}{suffix}.png")
         brown_bear(sleeping).save(ENTITY / "brown_bear" / f"brown_bear{suffix}.png")
         field_mouse(sleeping).save(ENTITY / "field_mouse" / f"field_mouse{suffix}.png")
+        boar(False, sleeping).save(ENTITY / "boar" / f"boar{suffix}.png")
+        boar(True, sleeping).save(ENTITY / "boar" / f"boar_piglet{suffix}.png")
+        owl(sleeping).save(ENTITY / "owl" / f"owl{suffix}.png")
+        caiman(sleeping).save(ENTITY / "caiman" / f"caiman{suffix}.png")
+        dune_serpent(sleeping).save(ENTITY / "dune_serpent" / f"dune_serpent{suffix}.png")
+        crystal_mole(False).save(ENTITY / "crystal_mole" / f"crystal_mole{suffix}.png")
+    crystal_mole(True).save(ENTITY / "crystal_mole" / "crystal_mole_glow.png")
+    for name in BUTTERFLIES:
+        butterfly(name).save(ENTITY / "butterfly" / f"butterfly_{name}.png")
+    lanternbug(False).save(ENTITY / "lanternbug" / "lanternbug.png")
+    lanternbug(True).save(ENTITY / "lanternbug" / "lanternbug_glow.png")
+    for i, (name, (wool, _skin)) in enumerate(ALPACAS.items()):
+        alpaca(name).save(ENTITY / "alpaca" / f"alpaca_{name}.png")
+        fleece(hexc(wool), 300 + i).save(ENTITY / "alpaca" / f"fleece_{name}.png")
+    fleece(hexc("#E8E8E8"), 310).save(ENTITY / "alpaca" / "fleece_dyeable.png")
+    caiman_armor().save(ENTITY / "equipment" / "humanoid" / "caiman.png")
+    print("Bloques:")
+    blocks()
     print("Ítems:")
     items()
+    items_phase2()
 
 
 if __name__ == "__main__":

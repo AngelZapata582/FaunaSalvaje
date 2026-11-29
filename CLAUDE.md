@@ -20,6 +20,13 @@ Mod privado de Fabric para jugar con amigos: animales reales, criaturas fantást
 - Modelos: `EntityModel<RenderState>`; el modelo solo ve el render state. `getAttackAnim` pasó a `getSwingAnimation`. Crías con `AgeableMobRenderer` y `BabyModelTransform` (cabeza ×0,75, cuerpo ×0,5; los offsets de cabeza se calculan para que el cuello quede sobre el cuerpo). Capas con `ModelLayerRegistry.registerModelLayer`.
 - Etiqueta sobre la entidad: `shouldShowName` + `getNameTag(T)` del renderer.
 - Loot tables: `modifier` (lista) y `condition` (objeto).
+- Bloques sin `codec()` (ya no hace falta). Pociones: recetas de destilería en JSON (`recipe/brewing/`, tipo `minecraft:brewing`). Categorías de receta con forma: `building`, `redstone`, `equipment`, `misc` (no hay `tools`).
+- Ítems de color: `Items.DYE.pick(DyeColor.X)`, `Blocks.WOOL.pick(...)`; el tinte de un ítem es el componente `DataComponents.DYE`.
+- Lanzas: `Item.Properties.spear(material, 9 floats)` (valores de la de hierro en `ModItems`) y modelo de ítem con `select` por `display_context` + `item/spear_in_hand` (textura en mano de 32×32).
+- Armadura: `ArmorMaterial` + `EquipmentAsset` propio (`assets/<mod>/equipment/<id>.json` → `textures/entity/equipment/humanoid/<id>.png`).
+- Mover a otra entidad (empujar, arrastrar): `Motion.set`, que a los jugadores les manda el paquete (no hay `hurtMarked` público). `knockback` pide `DamageSource`.
+- `PathNavigation.moveTo` con precisión 1 da por llegado un destino a 1 bloque: para pasos de un bloque, `getMoveControl().setWantedPosition(...)` **cada tick**.
+- Un mob con `NoAI` no actualiza `onGround`: si importa (búho volando), mirar la colisión justo debajo.
 
 ## Ecosistema (fase 1, implementado)
 - `entity/base/WildAnimal` (extiende `Animal`, implementa `HerdMember`): dieta (`Diet`: tipo + tags de presa), hambre 0–100 (no mata; depredadores pierden 1 cada 10 s, el resto cada 20 s), horario (`Activity`: diurno, nocturno, crepuscular), dormir (dato sincronizado), madre (UUID), líder de manada (adulto con más `LifeTicks`), pánico de manada, reproducción natural y texto de depuración. Números fijos en `ecosystem/EcosystemConfig`.
@@ -35,6 +42,18 @@ Mod privado de Fabric para jugar con amigos: animales reales, criaturas fantást
 - **Oso pardo** (`BrownBear`): caza `prey_small` y `prey_medium` con hambre < 40, bayas y miel (`bearsBreakBeehives`), defiende a sus crías a 6 bloques, la madre responde si golpean a la cría. A veces aparece con 1–2 crías. Diurno.
 - **Ratón de campo** (`FieldMouse`): nocturno; come un cultivo maduro cada 1–2 min (desde la casilla de al lado: la navegación no pisa la tierra de cultivo). Huye de todo.
 
+## Fase 2 (implementado)
+- `WildAnimal` extiende `TamableAnimal` (dueño y "sentado" para búho, topo y grifo). Reglas de spawn en `ecosystem/SpawnRules` (suelo por tag de bloque, hora, cuevas, límite de población).
+- **Jabalí** (`Boar`): neutral; `ChargeGoal` (retrocede, escarba, carga en línea recta, empuja) contra quien le pegue a él o a su grupo; `RootGoal` escarba (8 %: seta o papa). Crepuscular pero solo duerme de noche cerrada. Bellotas: 2 % de las hojas de roble oscuro (`ModLoot`, Fabric loot API).
+- **Búho** (`Owl`): vuela (`FlyingPathNavigation`), nocturno; de día `PerchGoal` lo posa en hojas/troncos y duerme; caza `prey_small`. Domar con carne (30 %); clic = sentarse/seguir, agachado + clic = al hombro (monta al jugador con `getVehicleAttachmentPoint` desplazado; se baja al agacharte). Avisa (sonido + nota) de monstruos a 16 bloques. `FLYING` sincronizado.
+- **Caimán** (`Caiman`): anfibio (`AmphibiousPathNavigation` + `SmoothSwimmingMoveControl`, flota a ras del agua). `AmbushGoal`: presa o jugador a menos de 4 bloques **del agua** → salta y muerde; arrastra 2 s hacia el agua. De día y saciado, `ShoreGoal.bask` (orilla); si no, `ShoreGoal.ambushSpot`. Pone 1–2 huevos (`CaimanEggBlock`, tick programado de 5 min).
+- **Mariposa** y **farolillo** (`AmbientBug`, `AmbientCreature`): vuelo tipo murciélago sin goals; se posan fuera de su horario. Mariposa: 5 variantes, poliniza (un paso de crecimiento como la abeja) en 3 bloques de la flor. Farolillo: bloque `light` 10 que lo sigue (se quita al moverse/morir/descargarse; 26.3 no tiene luz dinámica), parpadeo por la hora del mundo, botella → frasco.
+- **Alpaca** (`Alpaca`) extiende `Llama`: hereda cofre (15 casillas), caravana y escupitajo. Domar con trigo (30 %)/heno (60 %); trasquilar (lana de su color o del tinte; vuelve a crecer en 5 min); escupe a monstruos (no creepers) si está domada. Su manada es la caravana vanilla (no es `WildAnimal`).
+- **Topo de cristal** (`CrystalMole`): en cuevas; `DigTunnelGoal` (túneles cortos, respeta `molesDigBlocks` y `mobGriefing`); 4 bloques comidos = 1 etapa de cristal (0–3); cepillo en etapa 3 → 2–4 fragmentos. Domar con amatista (33 %); domesticado, `SniffOreGoal` cava hacia menas (tag `mole_sniffs`) a 8 bloques sin romperlas.
+- **Serpiente de dunas** (`DuneSerpent`): se entierra en arena tras 5 s sin objetivo (partículas de arena, no se dibuja); siente a quien corre o salta (agachado no), y presas si tiene hambre. Hostil de noche (config). Veneno II 4 s. 8 segmentos que siguen el rastro de la cabeza (`SerpentSegments` en el cliente: mundo → modelo con la rotación del renderer).
+- Ítems: bellota, colmillo, lanza de colmillo, pluma de búho (→ pluma), escama y botas de caimán (+0,5 de eficiencia en el agua), red para insectos, mariposa atrapada (componente `faunasalvaje:butterfly_variant` + `custom_model_data` para teñir el icono), frasco de farolillo (bloque luz 12; agachado + clic al aire lo libera), fragmento de cristal, lámpara de cristal (luz 15), brújula de menas (16 bloques), piel de serpiente (→ cuero), colmillo venenoso (poción rara + colmillo → veneno II).
+- Cliente: `WildAnimalRenderState` común con campos por criatura; `GlowLayer` (tipo de render `eyes`) para el abdomen del farolillo y los cristales del topo; la lana de la alpaca es un segundo modelo (`AlpacaModel.createFleeceLayer`) con textura natural o gris teñida.
+
 ## Arte
 - Modelos en Java (`client/model/*Model`), texturas con `tools/generate_textures.py` (Pillow), que pinta cada caja según su `texOffs`: si cambias una caja en el modelo, cámbiala también en el script. Texturas `_sleeping` = ojos cerrados. Ejecutar:
   `uv run --no-project --python <python 3.14 de uv> --with pillow python tools/generate_textures.py`. En este PC `uv` no puede instalar Pythons nuevos (error "Missing expected target directory"): usar `~/AppData/Roaming/uv/python/cpython-3.14.8-windows-x86_64-none/python.exe`.
@@ -42,9 +61,10 @@ Mod privado de Fabric para jugar con amigos: animales reales, criaturas fantást
 
 ## Pruebas
 - `./gradlew runClientGameTest`: `EcosystemClientGameTest` en una plataforma en el cielo: fila de modelos (adultos, crías, dormidos), un ratón se come el trigo de noche, un oso hambriento en un corral caza (ratón o venado) y come, una manada huye entera aunque solo uno vea al oso, y `/fauna debug`. Capturas `fauna-*` en `build/run/clientGameTest/screenshots`.
-- Pendiente: probar en `runServer` con un segundo cliente (hay que aceptar el EULA en `run/eula.txt`).
+- `Phase2ClientGameTest`: fila con las 8 criaturas de la fase 2 y sus variantes, y una prueba por mecánica (embestida, aviso del búho, emboscada y huevos del caimán, polinización, luz del farolillo, topo, serpiente, alpaca, red). Capturas `fase2-*`. Tarda ~5 min.
+- Pendiente: probar en `runServer` con un segundo cliente (hay que aceptar el EULA en `run/eula.txt`); el búho en el hombro no tiene test automático.
 
 ## Fases
 1. **Base + venado, oso, ratón** (hecha).
-2. Jabalí, búho, caimán, mariposa, alpaca, farolillo, topo de cristal, serpiente de dunas, con ítems y recetas.
+2. **Jabalí, búho, caimán, mariposa, alpaca, farolillo, topo de cristal, serpiente de dunas**, con ítems y recetas (hecha). Fuera: alfombra de piel de oso y trofeo de asta (ítems de la fase 1 sin crafteo aún).
 3. Grifo completo, integración con lobos/zorros/gatos vanilla, ítems opcionales, balance.

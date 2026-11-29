@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ["faunasalvaje:owl_feather"], "result": { "id": "minecraft:feather" } }

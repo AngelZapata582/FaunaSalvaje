@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"com.bigdragon.faunasalvaje.test.EcosystemClientGameTest"
+			"com.bigdragon.faunasalvaje.test.EcosystemClientGameTest",
+			"com.bigdragon.faunasalvaje.test.Phase2ClientGameTest"
 		]
 	},
 	"depends": {

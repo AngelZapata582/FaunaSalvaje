@@ -17,7 +17,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -33,8 +33,10 @@ import com.bigdragon.faunasalvaje.registry.ModTags;
  * Base de las criaturas no ambientales: dieta, hambre (0–100, no mata: solo cambia el comportamiento), horario de
  * actividad y sueño, manada, madre y reproducción natural. Todo se decide en el servidor; al cliente solo le llegan
  * los datos sincronizados que necesita para dibujar (variante, si duerme, texto de depuración).
+ * Extiende {@code TamableAnimal} para que las domesticables (búho, topo, grifo) compartan dueño y "sentado";
+ * en las salvajes esa parte no se usa.
  */
-public abstract class WildAnimal extends Animal implements HerdMember {
+public abstract class WildAnimal extends TamableAnimal implements HerdMember {
 	private static final EntityDataAccessor<Boolean> RESTING = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<String> DEBUG_TEXT = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.STRING);

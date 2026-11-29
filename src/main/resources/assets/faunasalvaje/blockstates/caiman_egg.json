@@ -1,0 +1,4 @@
+{ "variants": {
+	"eggs=1": [ { "model": "faunasalvaje:block/caiman_egg_one" }, { "model": "faunasalvaje:block/caiman_egg_one", "y": 90 } ],
+	"eggs=2": [ { "model": "faunasalvaje:block/caiman_egg_two" }, { "model": "faunasalvaje:block/caiman_egg_two", "y": 90 } ]
+} }

@@ -1,0 +1,7 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": { "C": "faunasalvaje:crystal_shard", "X": "minecraft:compass" },
+	"pattern": [" C ", "CXC", " C "],
+	"result": { "count": 1, "id": "faunasalvaje:ore_compass" }
+}

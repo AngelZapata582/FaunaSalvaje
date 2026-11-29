@@ -1,10 +1,10 @@
 {
 	"values": [
 		"faunasalvaje:brown_bear",
-		{ "id": "faunasalvaje:caiman", "required": false },
+		"faunasalvaje:caiman",
 		{ "id": "faunasalvaje:cliff_griffin", "required": false },
-		{ "id": "faunasalvaje:dune_serpent", "required": false },
-		{ "id": "faunasalvaje:owl", "required": false },
+		"faunasalvaje:dune_serpent",
+		"faunasalvaje:owl",
 		"minecraft:wolf",
 		"minecraft:fox"
 	]
