@@ -54,6 +54,16 @@ Mod privado de Fabric para jugar con amigos: animales reales, criaturas fantást
 - Ítems: bellota, colmillo, lanza de colmillo, pluma de búho (→ pluma), escama y botas de caimán (+0,5 de eficiencia en el agua), red para insectos, mariposa atrapada (componente `faunasalvaje:butterfly_variant` + `custom_model_data` para teñir el icono), frasco de farolillo (bloque luz 12; agachado + clic al aire lo libera), fragmento de cristal, lámpara de cristal (luz 15), brújula de menas (16 bloques), piel de serpiente (→ cuero), colmillo venenoso (poción rara + colmillo → veneno II).
 - Cliente: `WildAnimalRenderState` común con campos por criatura; `GlowLayer` (tipo de render `eyes`) para el abdomen del farolillo y los cristales del topo; la lana de la alpaca es un segundo modelo (`AlpacaModel.createFleeceLayer`) con textura natural o gris teñida.
 
+## Fase 3 (implementado)
+- **Grifo de risco** (`Griffin`, `WildAnimal`): cumbres (picos y laderas nevadas), peso 1 y límite 1 en 48 bloques. Salvaje: al tocar suelo por primera vez se hace un nido (anillo de heno con hojas de abeto en las esquinas y `griffin_egg` en el centro; respeta `mobGriefing`) y guarda `Nest`. Sin nido no vuela en círculos. De día `GriffinCircleGoal` (círculos a 14 bloques sobre el nido), caza `prey_medium` en picada, `GuardNestGoal` ataca al jugador a menos de 10 bloques del nido; romper el huevo (`ModEvents`, `PlayerBlockBreakEvents.AFTER`) enfada al grifo de ese nido. Duerme de noche.
+- **Huevo** (`GriffinEggBlock`): `warmth` 0–30, un paso cada 20 s (tick programado) si hay fuego, lava o fogata encendida a 2 bloques: 10 min. Eclosiona una cría domesticada por el jugador no espectador más cercano (16 bloques).
+- **Cría**: crece en 2 días de juego (`GROW_TICKS`), pero con hambre < 40 el crecimiento se detiene; carne cruda la alimenta.
+- **Montura**: silla de grifo en un adulto domesticado; clic vacío monta (agachado + clic: sentarse). `travel` en el cliente del jinete: WASD, espacio sube (si hay energía), agacharse baja; sin energía planea hacia abajo. Energía `griffinFlightStamina` (ticks): −1 por tick en el aire con jinete, +2 en el suelo; sincronizada. `mixin/PlayerMixin`: agacharse no desmonta mientras el grifo vuela. Barra dorada en el HUD (`GriffinStaminaHud`, Fabric `HudElementRegistry`) sobre la de experiencia. Con jinete el cuello baja para no tapar la vista.
+- **Fauna vanilla** (`ecosystem/VanillaHunters`, `ServerEntityEvents.ENTITY_LOAD` + `mixin/MobAccessor` para `targetSelector`): lobos salvajes y zorros cazan `prey_small` del mod; los gatos (también domesticados, salvo sentados) cazan ratones.
+- **Ítems**: silla de grifo, huevo de grifo (bloque), élitros de grifo (componente `glider`, capa `wings` propia, se reparan con plumas de grifo), flecha silenciosa (pluma de búho; sin sonido y con la etiqueta de entidad `faunasalvaje_silent`: `ServerLivingEntityEvents.AFTER_DAMAGE` borra quién hirió al mob), armadura de piel de oso (entre cuero y hierro, deja pisar nieve polvo), alfombra de piel de oso y trofeo de asta (solo en pared).
+- **Balance** (revisado; sin cambios de números): pesos de spawn 1–10 (vanilla 5–12); daño oso 7, grifo 8, caimán 6 + arrastre, jabalí 4 + embestida, serpiente 4 + veneno II 4 s, búho 2. El freno real de la población es `populationCaps`.
+- Goals de objetivo: nunca filtrar con `tickCount % N` (el selector evalúa cada 2 ticks y puede no coincidir nunca); usar `getRandom().nextInt(reducedTickDelay(N))`.
+
 ## Arte
 - Modelos en Java (`client/model/*Model`), texturas con `tools/generate_textures.py` (Pillow), que pinta cada caja según su `texOffs`: si cambias una caja en el modelo, cámbiala también en el script. Texturas `_sleeping` = ojos cerrados. Ejecutar:
   `uv run --no-project --python <python 3.14 de uv> --with pillow python tools/generate_textures.py`. En este PC `uv` no puede instalar Pythons nuevos (error "Missing expected target directory"): usar `~/AppData/Roaming/uv/python/cpython-3.14.8-windows-x86_64-none/python.exe`.
@@ -62,9 +72,11 @@ Mod privado de Fabric para jugar con amigos: animales reales, criaturas fantást
 ## Pruebas
 - `./gradlew runClientGameTest`: `EcosystemClientGameTest` en una plataforma en el cielo: fila de modelos (adultos, crías, dormidos), un ratón se come el trigo de noche, un oso hambriento en un corral caza (ratón o venado) y come, una manada huye entera aunque solo uno vea al oso, y `/fauna debug`. Capturas `fauna-*` en `build/run/clientGameTest/screenshots`.
 - `Phase2ClientGameTest`: fila con las 8 criaturas de la fase 2 y sus variantes, y una prueba por mecánica (embestida, aviso del búho, emboscada y huevos del caimán, polinización, luz del farolillo, topo, serpiente, alpaca, red). Capturas `fase2-*`. Tarda ~5 min.
-- Pendiente: probar en `runServer` con un segundo cliente (hay que aceptar el EULA en `run/eula.txt`); el búho en el hombro no tiene test automático.
+- `Phase3ClientGameTest`: grifos (salvaje, en vuelo, cría, con silla), alfombra, trofeo, huevo, armadura y élitros; nido y territorio; huevo robado; incubación con y sin fuego; cría que solo crece comiendo; vuelo montado con teclas reales (`context.getInput().holdKey`); lobo y gato cazando ratones; flecha silenciosa. Capturas `fase3-*`. Las tres fases juntas: ~4 min.
+- Pendiente: probar en `runServer` con un segundo cliente (hay que aceptar el EULA en `run/eula.txt`); sin test automático: búho en el hombro, zorros cazando (duermen de día).
 
 ## Fases
 1. **Base + venado, oso, ratón** (hecha).
-2. **Jabalí, búho, caimán, mariposa, alpaca, farolillo, topo de cristal, serpiente de dunas**, con ítems y recetas (hecha). Fuera: alfombra de piel de oso y trofeo de asta (ítems de la fase 1 sin crafteo aún).
-3. Grifo completo, integración con lobos/zorros/gatos vanilla, ítems opcionales, balance.
+2. **Jabalí, búho, caimán, mariposa, alpaca, farolillo, topo de cristal, serpiente de dunas**, con ítems y recetas (hecha).
+3. **Grifo completo, integración con lobos/zorros/gatos vanilla, ítems opcionales, balance** (hecha).
+- Ideas para después (spec, sección 9): estaciones y migraciones, océano/Nether/End, huellas, integración con Pueblo Vivo.

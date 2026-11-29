@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": {
+		"F": "faunasalvaje:griffin_feather",
+		"L": "minecraft:leather",
+		"I": "minecraft:iron_ingot"
+	},
+	"pattern": [
+		"FLF",
+		"LIL"
+	],
+	"result": {
+		"count": 1,
+		"id": "faunasalvaje:griffin_saddle"
+	}
+}

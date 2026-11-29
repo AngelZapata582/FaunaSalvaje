@@ -985,6 +985,344 @@ def items_phase2() -> None:
         grid_item(EGG, pal, 230 + i, 0.05).save(ITEM / f"{name}_spawn_egg.png")
 
 
+# ==================================================================================================
+# Fase 3
+# ==================================================================================================
+GRIFFIN_HEAD = hexc("#E8E2D0")
+GRIFFIN_BODY = hexc("#B8893F")
+GRIFFIN_WING = hexc("#6B4E2E")
+BEAK = hexc("#E0B040")
+
+
+def griffin(sleeping: bool) -> Tex:
+    t = Tex(128, 64, 401)
+    rng = random.Random(402)
+    body = t.box(0, 0, 12, 10, 20, GRIFFIN_BODY, top=shade(GRIFFIN_BODY, 0.92), bottom=mix(GRIFFIN_BODY, GRIFFIN_HEAD, 0.4), noise=0.08)
+    # Plumas del pecho (delante del cuerpo) y transición a pelo de león.
+    body.front.fill(GRIFFIN_HEAD, 0.05)
+    for f in (body.right, body.left):
+        for y in range(f.h):
+            for x in range(0, 5):
+                if rng.random() < 0.8 - x * 0.15:
+                    f.px(x, y, mix(GRIFFIN_HEAD, GRIFFIN_BODY, x * 0.2))
+    t.box(92, 30, 10, 1, 8, hexc("#6A3E20"), top=hexc("#7A4A28"), noise=0.05)  # silla
+    neck = t.box(64, 0, 7, 9, 6, GRIFFIN_HEAD, noise=0.06)
+    for f in neck.sides:
+        f.rows(-2, 0, mix(GRIFFIN_HEAD, GRIFFIN_BODY, 0.4), 0.05)
+    head = t.box(64, 15, 8, 7, 8, GRIFFIN_HEAD, top=shade(GRIFFIN_HEAD, 1.03), noise=0.05)
+    for f in (head.right, head.left):
+        eyes(f, 2, (1, 2), sleeping, hexc("#E08A10"), shade(GRIFFIN_HEAD, 0.8))
+        if not sleeping:
+            f.px(2, 2, hexc("#1A1208"))
+        f.rows(3, 4, shade(GRIFFIN_HEAD, 0.85), 0.03)
+    beak = t.box(96, 0, 3, 3, 4, BEAK, noise=0.05)
+    beak.front.rows(-1, 0, hexc("#8A6020"), 0.0)
+    t.box(110, 0, 2, 2, 1, hexc("#8A6020"), noise=0.0)
+    talon = t.box(0, 30, 3, 10, 3, hexc("#D8B048"), bottom=hexc("#3A2A1A"), noise=0.05)
+    for f in talon.sides:
+        f.rows(0, 4, GRIFFIN_HEAD, 0.05)
+    toes = t.box(12, 30, 4, 1, 4, hexc("#D8B048"), noise=0.0)
+    toes.front.px(0, 0, hexc("#2A1E14"))
+    toes.front.px(3, 0, hexc("#2A1E14"))
+    paw = t.box(28, 30, 4, 10, 5, GRIFFIN_BODY, bottom=shade(GRIFFIN_BODY, 0.7), noise=0.08)
+    for f in paw.sides:
+        f.rows(-1, 0, shade(GRIFFIN_BODY, 0.75), 0.03)
+    t.box(46, 30, 2, 2, 12, GRIFFIN_BODY, noise=0.08)
+    t.box(74, 30, 4, 4, 4, hexc("#5A3A1C"), noise=0.1)
+    for (u, v, w, d) in ((0, 48, 10, 8), (36, 48, 10, 7), (70, 48, 8, 6)):
+        wing = t.box(u, v, w, 1, d, GRIFFIN_WING, top=GRIFFIN_WING, bottom=shade(GRIFFIN_WING, 1.25), noise=0.08)
+        # Plumas: franjas claras a lo largo.
+        for f in (wing.top, wing.bottom):
+            for x in range(0, f.w, 2):
+                for y in range(f.h):
+                    if (y + x) % 3 == 0:
+                        f.px(x, y, shade(f.tex.img.getpixel((f.x + x, f.y + y)), 1.25))
+            f.rows(-1, 0, shade(GRIFFIN_WING, 0.7), 0.03)
+    return t
+
+
+def griffin_wings() -> Tex:
+    """Élitros de grifo (capa 'wings', 64x32): el ala vanilla es una caja de 10x20x2 en (22, 0)."""
+    t = Tex(64, 32, 411)
+    wing = Box(t, 22, 0, 10, 20, 2)
+    for f in wing.all:
+        f.fill(GRIFFIN_WING, 0.08)
+    for f in (wing.front, wing.back):
+        for y in range(f.h):
+            for x in range(f.w):
+                if (x + y // 3) % 3 == 0:
+                    f.px(x, y, shade(GRIFFIN_WING, 1.3))
+            f.px(0, y, GRIFFIN_HEAD)
+        f.rows(0, 3, mix(GRIFFIN_HEAD, GRIFFIN_WING, 0.4), 0.05)
+    return t
+
+
+PELT_FUR = hexc("#5C3A21")
+
+
+def bear_pelt_armor(leggings: bool) -> Tex:
+    """Capa humanoide 64x32: casco (0,0) 8³, cuerpo (16,16) 8x12x4, brazo (40,16) y pierna (0,16) 4x12x4."""
+    t = Tex(64, 32, 421 if leggings else 420)
+    rng = random.Random(422)
+    fur, dark = PELT_FUR, shade(PELT_FUR, 0.75)
+
+    def furry(b: Box) -> None:
+        for f in b.all:
+            f.fill(fur, 0.12)
+            spots(f, dark, f.w * f.h // 5, rng)
+
+    if leggings:
+        body = Box(t, 16, 16, 8, 12, 4)
+        furry(body)
+        leg = Box(t, 0, 16, 4, 12, 4)
+        furry(leg)
+        for f in leg.sides:
+            f.rows(-4, 0, CLEAR, 0)  # Las botas son otra pieza.
+        return t
+    head = Box(t, 0, 0, 8, 8, 8)
+    furry(head)
+    # Hocico del oso sobre la frente del gorro y orejas.
+    head.front.rows(5, 8, CLEAR, 0)
+    for x in (0, 1, 6, 7):
+        head.top.px(x, 0, dark)
+    body = Box(t, 16, 16, 8, 12, 4)
+    furry(body)
+    arm = Box(t, 40, 16, 4, 12, 4)
+    furry(arm)
+    leg = Box(t, 0, 16, 4, 12, 4)
+    for f in leg.sides:
+        f.rows(8, 12, fur, 0.1)
+    leg.bottom.fill(dark)
+    return t
+
+
+def blocks_phase3() -> None:
+    egg = Tex(16, 16, 431)
+    egg.rect(0, 0, 16, 16, hexc("#E8DCC0"), 0.05)
+    spots(Face(egg, 0, 0, 16, 16), hexc("#B8893F"), 30, random.Random(432))
+    spots(Face(egg, 0, 0, 16, 16), hexc("#6B4E2E"), 10, random.Random(433))
+    egg.save(BLOCK / "griffin_egg.png")
+
+    rug = Tex(16, 16, 434)
+    shape = [
+        "....######......",
+        "...########.....",
+        ".##.######.##...",
+        "################",
+        ".##############.",
+        "..############..",
+        "..############..",
+        "..############..",
+        "..############..",
+        "..############..",
+        "..############..",
+        ".##############.",
+        "################",
+        ".###.######.###.",
+        "......####......",
+        ".......##.......",
+    ]
+    for y, row in enumerate(shape):
+        for x, ch in enumerate(row):
+            if ch == "#":
+                egg_c = shade(PELT_FUR, 0.85 if (x in (0, 15) or y in (0, 15)) else 1.0)
+                rug.rect(x, y, 1, 1, egg_c, 0.1)
+    for (x, y) in ((6, 1), (9, 1)):
+        rug.img.putpixel((x, y), hexc("#0E0906"))
+    rug.img.putpixel((7, 3), hexc("#140D09"))
+    rug.img.putpixel((8, 3), hexc("#140D09"))
+    rug.save(BLOCK / "bear_rug.png")
+
+    antler = Tex(16, 16, 435)
+    antler.rect(0, 0, 4, 4, hexc("#A8734A"), 0.08)  # cabeza (placa)
+    for x0 in (4, 8):
+        for y in range(6):
+            for x in range(x0, x0 + 4):
+                if (x - x0) in (1, 2) or y in (0, 3):
+                    antler.img.putpixel((x, y), shade(ANTLER, 1.0 if (x + y) % 3 else 0.85))
+    antler.save(BLOCK / "antler_trophy.png")
+
+
+SADDLE = [
+    "................",
+    "................",
+    "....rrrrrrrr....",
+    "...rLLLLLLLLr...",
+    "..rLLLLLLLLLLr..",
+    "..rLLFFFFFFLLr..",
+    "..rLLFwwwwFLLr..",
+    "..rLLFFFFFFLLr..",
+    "..rLLLLLLLLLLr..",
+    "...rLLLLLLLLr...",
+    "....rrIIIIrr....",
+    "......I..I......",
+    "......I..I......",
+    "......ii.ii.....",
+    "................",
+    "................",
+]
+GRIFFIN_EGG_ITEM = [
+    "................",
+    "......eeee......",
+    ".....eEEbEe.....",
+    "....eEbEEEEe....",
+    "....eEEEEbEe....",
+    "...eEEEbEEEEe...",
+    "...eEbEEEEbEe...",
+    "...eEEEEbEEEe...",
+    "...eEbEEEEEEe...",
+    "...eEEEEEbEEe...",
+    "....eEbEEEEe....",
+    "....eEEEEbEe....",
+    ".....eEEEEe.....",
+    "......eeee......",
+    "................",
+    "................",
+]
+ELYTRA_ITEM = [
+    "................",
+    "..wwww....wwww..",
+    ".wWWWWw..wWWWWw.",
+    ".wWwWWw..wWWwWw.",
+    ".wWWwWw..wWwWWw.",
+    "..wWWwWwwWwWWw..",
+    "..wWWWwWWwWWWw..",
+    "..wWwWWWWWWwWw..",
+    "...wWWwWWwWWw...",
+    "...wWWWwwWWWw...",
+    "...wWwWWWWwWw...",
+    "....wWWWWWWw....",
+    "....wWwWWwWw....",
+    ".....wWWWWw.....",
+    "......wwww......",
+    "................",
+]
+ARROW = [
+    "................",
+    "...........FF...",
+    "..........FFsF..",
+    ".........FFs.F..",
+    "..........s.....",
+    ".........s......",
+    "........s.......",
+    ".......s........",
+    "......s.........",
+    ".....s..........",
+    "....s...........",
+    "...s............",
+    "..hh............",
+    "..hh............",
+    "................",
+    "................",
+]
+HELMET = [
+    "................",
+    "................",
+    "...ee......ee...",
+    "...eFFFFFFFFe...",
+    "...FFfFFFfFFF...",
+    "..FFFFFFFFFFFF..",
+    "..FFfFFFFFFfFF..",
+    "..FFFF....FFFF..",
+    "..FFF......FFF..",
+    "..FF........FF..",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+CHEST = [
+    "................",
+    "..FFF......FFF..",
+    ".FFFFF....FFFFF.",
+    ".FFfFFFFFFFFfFF.",
+    ".FFFFFFFFFFFFFF.",
+    "..FFFfFFFFfFFF..",
+    "...FFFFFFFFFF...",
+    "...FFfFFFFFFF...",
+    "...FFFFFFfFFF...",
+    "...FFFFFFFFFF...",
+    "...FFfFFFFFFF...",
+    "...FFFFFFFfFF...",
+    "...FFFFFFFFFF...",
+    "................",
+    "................",
+    "................",
+]
+LEGS = [
+    "................",
+    "...FFFFFFFFFF...",
+    "...FFfFFFFfFF...",
+    "...FFFFFFFFFF...",
+    "...FFFF..FFFF...",
+    "...FFfF..FfFF...",
+    "...FFFF..FFFF...",
+    "...FFFF..FFFF...",
+    "...FFfF..FFfF...",
+    "...FFFF..FFFF...",
+    "...FFFF..FFFF...",
+    "...FFFF..FFFF...",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+PELT_BOOTS = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "...FFF....FFF...",
+    "...FfF....FfF...",
+    "...FFF....FFF...",
+    "...FFF....FFF...",
+    "..FFFF....FFFF..",
+    ".FFFfF....FfFFF.",
+    ".FFFFF....FFFFF.",
+    ".ccccc....ccccc.",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+TROPHY = [
+    "................",
+    "..a..a....a..a..",
+    "..aa.a....a.aa..",
+    "...aaa....aaa...",
+    "....aa....aa....",
+    ".....a....a.....",
+    ".....aawwaa.....",
+    "....wwHHHHww....",
+    "....wHHHHHHw....",
+    "....wHHkHHkw....",
+    "....wHHHHHHw....",
+    "....wwHHHHww....",
+    ".....wwHHww.....",
+    "......wwww......",
+    "................",
+    "................",
+]
+
+
+def items_phase3() -> None:
+    grid_item(SADDLE, {"r": "#3A2010", "L": "#6A3E20", "F": "#B8893F", "w": "#E8E2D0", "I": "#A8A8A8", "i": "#707070"}, 451).save(ITEM / "griffin_saddle.png")
+    grid_item(GRIFFIN_EGG_ITEM, {"e": "#8A7A60", "E": "#E8DCC0", "b": "#B8893F"}, 452).save(ITEM / "griffin_egg.png")
+    grid_item(ELYTRA_ITEM, {"w": "#3A2A18", "W": "#6B4E2E"}, 453, 0.08).save(ITEM / "griffin_elytra.png")
+    grid_item(ARROW, {"F": "#7A5C3E", "s": "#8A6A45", "h": "#5A5A5A"}, 454).save(ITEM / "silent_arrow.png")
+    pelt = {"F": "#5C3A21", "f": "#7A5232", "e": "#3E2716", "c": "#2E1C10"}
+    grid_item(HELMET, pelt, 455, 0.08).save(ITEM / "bear_pelt_helmet.png")
+    grid_item(CHEST, pelt, 456, 0.08).save(ITEM / "bear_pelt_chestplate.png")
+    grid_item(LEGS, pelt, 457, 0.08).save(ITEM / "bear_pelt_leggings.png")
+    grid_item(PELT_BOOTS, pelt, 458, 0.08).save(ITEM / "bear_pelt_boots.png")
+    grid_item(PELT, {"o": "#2E1C10", "B": "#5C3A21", "L": "#7A5232"}, 459, 0.08).save(ITEM / "bear_rug.png")
+    grid_item(TROPHY, {"a": "#D9C9A3", "w": "#4A3420", "H": "#A8734A", "k": "#1B1410"}, 460).save(ITEM / "antler_trophy.png")
+    pal = {"o": "#5A3A1C", "B": "#B8893F", "S": "#E8E2D0"}
+    grid_item(EGG, pal, 461, 0.05).save(ITEM / "cliff_griffin_spawn_egg.png")
+
+
 def main() -> None:
     print("Texturas de entidades:")
     for sleeping in (False, True):
@@ -999,6 +1337,7 @@ def main() -> None:
         caiman(sleeping).save(ENTITY / "caiman" / f"caiman{suffix}.png")
         dune_serpent(sleeping).save(ENTITY / "dune_serpent" / f"dune_serpent{suffix}.png")
         crystal_mole(False).save(ENTITY / "crystal_mole" / f"crystal_mole{suffix}.png")
+        griffin(sleeping).save(ENTITY / "cliff_griffin" / f"cliff_griffin{suffix}.png")
     crystal_mole(True).save(ENTITY / "crystal_mole" / "crystal_mole_glow.png")
     for name in BUTTERFLIES:
         butterfly(name).save(ENTITY / "butterfly" / f"butterfly_{name}.png")
@@ -1009,11 +1348,16 @@ def main() -> None:
         fleece(hexc(wool), 300 + i).save(ENTITY / "alpaca" / f"fleece_{name}.png")
     fleece(hexc("#E8E8E8"), 310).save(ENTITY / "alpaca" / "fleece_dyeable.png")
     caiman_armor().save(ENTITY / "equipment" / "humanoid" / "caiman.png")
+    griffin_wings().save(ENTITY / "equipment" / "wings" / "griffin_wings.png")
+    bear_pelt_armor(False).save(ENTITY / "equipment" / "humanoid" / "bear_pelt.png")
+    bear_pelt_armor(True).save(ENTITY / "equipment" / "humanoid_leggings" / "bear_pelt.png")
     print("Bloques:")
     blocks()
+    blocks_phase3()
     print("Ítems:")
     items()
     items_phase2()
+    items_phase3()
 
 
 if __name__ == "__main__":

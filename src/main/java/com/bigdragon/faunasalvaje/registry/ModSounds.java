@@ -43,6 +43,10 @@ public final class ModSounds {
 	public static final SoundEvent SERPENT_HISS = register("entity.dune_serpent.hiss");
 	public static final SoundEvent SERPENT_HURT = register("entity.dune_serpent.hurt");
 	public static final SoundEvent SERPENT_DEATH = register("entity.dune_serpent.death");
+	public static final SoundEvent GRIFFIN_AMBIENT = register("entity.cliff_griffin.ambient");
+	public static final SoundEvent GRIFFIN_SCREECH = register("entity.cliff_griffin.screech");
+	public static final SoundEvent GRIFFIN_HURT = register("entity.cliff_griffin.hurt");
+	public static final SoundEvent GRIFFIN_DEATH = register("entity.cliff_griffin.death");
 
 	private ModSounds() {
 	}

@@ -25,7 +25,7 @@ public class ProtectOffspringGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (parent.isBaby() || parent.getTarget() != null || parent.tickCount % 10 != 0
+		if (parent.isBaby() || parent.getTarget() != null || parent.getRandom().nextInt(reducedTickDelay(5)) != 0
 				|| !(parent.level() instanceof ServerLevel level)) {
 			return false;
 		}

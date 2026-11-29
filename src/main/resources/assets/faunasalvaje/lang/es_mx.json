@@ -86,5 +86,21 @@
 	"item.faunasalvaje.alpaca_spawn_egg": "Huevo generador de alpaca",
 	"item.faunasalvaje.lanternbug_spawn_egg": "Huevo generador de farolillo",
 	"item.faunasalvaje.crystal_mole_spawn_egg": "Huevo generador de topo de cristal",
-	"item.faunasalvaje.dune_serpent_spawn_egg": "Huevo generador de serpiente de dunas"
+	"item.faunasalvaje.dune_serpent_spawn_egg": "Huevo generador de serpiente de dunas",
+	"entity.faunasalvaje.cliff_griffin": "Grifo de risco",
+	"item.faunasalvaje.cliff_griffin_spawn_egg": "Huevo generador de grifo de risco",
+	"item.faunasalvaje.griffin_saddle": "Silla de grifo",
+	"block.faunasalvaje.griffin_egg": "Huevo de grifo",
+	"item.faunasalvaje.griffin_elytra": "Élitros de grifo",
+	"item.faunasalvaje.silent_arrow": "Flecha silenciosa",
+	"item.faunasalvaje.bear_pelt_helmet": "Gorro de piel de oso",
+	"item.faunasalvaje.bear_pelt_chestplate": "Abrigo de piel de oso",
+	"item.faunasalvaje.bear_pelt_leggings": "Pantalones de piel de oso",
+	"item.faunasalvaje.bear_pelt_boots": "Botas de piel de oso",
+	"block.faunasalvaje.bear_rug": "Alfombra de piel de oso",
+	"block.faunasalvaje.antler_trophy": "Trofeo de asta",
+	"subtitles.faunasalvaje.cliff_griffin.ambient": "Grifo grazna",
+	"subtitles.faunasalvaje.cliff_griffin.screech": "Grifo chilla",
+	"subtitles.faunasalvaje.cliff_griffin.hurt": "Grifo herido",
+	"subtitles.faunasalvaje.cliff_griffin.death": "Grifo muere"
 }

@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": {
+		"P": "faunasalvaje:bear_pelt"
+	},
+	"pattern": [
+		"PPP",
+		"P P",
+		"P P"
+	],
+	"result": {
+		"count": 1,
+		"id": "faunasalvaje:bear_pelt_leggings"
+	}
+}

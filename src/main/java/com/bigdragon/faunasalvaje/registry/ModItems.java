@@ -40,13 +40,24 @@ import com.bigdragon.faunasalvaje.item.OreCompassItem;
 public final class ModItems {
 	private static final List<Item> TAB_ORDER = new ArrayList<>();
 
-	@SuppressWarnings({ "unchecked", "rawtypes" })
-	private static final ResourceKey<EquipmentAsset> CAIMAN_ASSET = ResourceKey.create((ResourceKey) EquipmentAssets.ROOT_ID, FaunaSalvaje.id("caiman"));
 	private static final TagKey<Item> REPAIRS_CAIMAN_ARMOR = TagKey.create(Registries.ITEM, FaunaSalvaje.id("repairs_caiman_armor"));
+	private static final TagKey<Item> REPAIRS_BEAR_PELT_ARMOR = TagKey.create(Registries.ITEM, FaunaSalvaje.id("repairs_bear_pelt_armor"));
 	/** Escamas de caimán: como las de tortuga, pero solo hay botas. */
 	public static final ArmorMaterial CAIMAN_ARMOR = new ArmorMaterial(20, Map.of(ArmorType.BOOTS, 2, ArmorType.LEGGINGS, 4,
 			ArmorType.CHESTPLATE, 5, ArmorType.HELMET, 2, ArmorType.BODY, 4), 10, SoundEvents.ARMOR_EQUIP_TURTLE, 0f, 0f,
-			REPAIRS_CAIMAN_ARMOR, CAIMAN_ASSET);
+			REPAIRS_CAIMAN_ARMOR, asset("caiman"));
+	/**
+	 * Piel de oso: "cuero mejorado". Entre el cuero y el hierro (total 13 frente a 7 y 15), algo de dureza, y como es
+	 * piel deja caminar sobre nieve polvo (tag {@code freeze_immune_wearables}).
+	 */
+	public static final ArmorMaterial BEAR_PELT_ARMOR = new ArmorMaterial(18, Map.of(ArmorType.BOOTS, 2, ArmorType.LEGGINGS, 4,
+			ArmorType.CHESTPLATE, 5, ArmorType.HELMET, 2, ArmorType.BODY, 6), 12, SoundEvents.ARMOR_EQUIP_LEATHER, 1f, 0.05f,
+			REPAIRS_BEAR_PELT_ARMOR, asset("bear_pelt"));
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static ResourceKey<EquipmentAsset> asset(String name) {
+		return ResourceKey.create((ResourceKey) EquipmentAssets.ROOT_ID, FaunaSalvaje.id(name));
+	}
 
 	// ---- Fase 1 ----
 	public static final Item RAW_VENISON = register("raw_venison", Item::new, food(3, 0.3f));
@@ -83,6 +94,28 @@ public final class ModItems {
 	public static final Item SERPENT_SKIN = register("serpent_skin", Item::new, new Item.Properties());
 	public static final Item VENOM_FANG = register("venom_fang", Item::new, new Item.Properties());
 
+	// ---- Fase 3 ----
+	public static final Item GRIFFIN_SADDLE = register("griffin_saddle", Item::new, new Item.Properties().stacksTo(1));
+	public static final Item GRIFFIN_EGG = register("griffin_egg", p -> new BlockItem(ModBlocks.GRIFFIN_EGG, p),
+			new Item.Properties().useBlockDescriptionPrefix().stacksTo(1));
+	/** Elytra de grifo: planea como la vanilla, algo más resistente; se repara con plumas de grifo. */
+	public static final Item GRIFFIN_ELYTRA = register("griffin_elytra", Item::new, new Item.Properties()
+			.durability(540)
+			.component(net.minecraft.core.component.DataComponents.GLIDER, net.minecraft.util.Unit.INSTANCE)
+			.component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+					net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
+							.setEquipSound(SoundEvents.ARMOR_EQUIP_ELYTRA).setAsset(asset("griffin_wings")).setDamageOnHurt(false).build())
+			.repairable(GRIFFIN_FEATHER));
+	public static final Item SILENT_ARROW = register("silent_arrow", com.bigdragon.faunasalvaje.item.SilentArrowItem::new, new Item.Properties());
+	public static final Item BEAR_PELT_HELMET = register("bear_pelt_helmet", Item::new, new Item.Properties().humanoidArmor(BEAR_PELT_ARMOR, ArmorType.HELMET));
+	public static final Item BEAR_PELT_CHESTPLATE = register("bear_pelt_chestplate", Item::new,
+			new Item.Properties().humanoidArmor(BEAR_PELT_ARMOR, ArmorType.CHESTPLATE));
+	public static final Item BEAR_PELT_LEGGINGS = register("bear_pelt_leggings", Item::new,
+			new Item.Properties().humanoidArmor(BEAR_PELT_ARMOR, ArmorType.LEGGINGS));
+	public static final Item BEAR_PELT_BOOTS = register("bear_pelt_boots", Item::new, new Item.Properties().humanoidArmor(BEAR_PELT_ARMOR, ArmorType.BOOTS));
+	public static final Item BEAR_RUG = blockItem(ModBlocks.BEAR_RUG);
+	public static final Item ANTLER_TROPHY = blockItem(ModBlocks.ANTLER_TROPHY);
+
 	// ---- Huevos ----
 	public static final Item DEER_SPAWN_EGG = spawnEgg("deer", ModEntities.DEER);
 	public static final Item BROWN_BEAR_SPAWN_EGG = spawnEgg("brown_bear", ModEntities.BROWN_BEAR);
@@ -95,6 +128,7 @@ public final class ModItems {
 	public static final Item LANTERNBUG_SPAWN_EGG = spawnEgg("lanternbug", ModEntities.LANTERNBUG);
 	public static final Item CRYSTAL_MOLE_SPAWN_EGG = spawnEgg("crystal_mole", ModEntities.CRYSTAL_MOLE);
 	public static final Item DUNE_SERPENT_SPAWN_EGG = spawnEgg("dune_serpent", ModEntities.DUNE_SERPENT);
+	public static final Item CLIFF_GRIFFIN_SPAWN_EGG = spawnEgg("cliff_griffin", ModEntities.CLIFF_GRIFFIN);
 
 	public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, FaunaSalvaje.id("fauna"),
 			FabricCreativeModeTab.builder()

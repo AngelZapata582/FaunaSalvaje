@@ -32,6 +32,11 @@ public class WildAnimalRenderState extends LivingEntityRenderState {
 	/** Alpaca: color ARGB de la lana, o -1 si es la natural de su variante. */
 	public int woolTint = -1;
 
+	/** Grifo: lleva silla. */
+	public boolean saddled;
+	/** Grifo: lleva jinete (el cuello baja para no tapar la vista). */
+	public boolean ridden;
+
 	/** Serpiente. */
 	public boolean buried;
 	/** Serpiente: posición (px de modelo) y giro de cada segmento, de la cabeza a la cola. */

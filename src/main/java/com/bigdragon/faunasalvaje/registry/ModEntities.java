@@ -27,6 +27,7 @@ import com.bigdragon.faunasalvaje.entity.Caiman;
 import com.bigdragon.faunasalvaje.entity.CrystalMole;
 import com.bigdragon.faunasalvaje.entity.Deer;
 import com.bigdragon.faunasalvaje.entity.DuneSerpent;
+import com.bigdragon.faunasalvaje.entity.Griffin;
 import com.bigdragon.faunasalvaje.entity.FieldMouse;
 import com.bigdragon.faunasalvaje.entity.Lanternbug;
 import com.bigdragon.faunasalvaje.entity.Owl;
@@ -59,6 +60,8 @@ public final class ModEntities {
 			MobCategory.CREATURE, 0.7f, 0.5f, GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SpawnRules::crystalMole);
 	public static final EntityType<DuneSerpent> DUNE_SERPENT = mob("dune_serpent", DuneSerpent::new, DuneSerpent::createAttributes,
 			MobCategory.CREATURE, 0.6f, 0.4f, GROUND, SURFACE, SpawnRules::duneSerpent);
+	public static final EntityType<Griffin> CLIFF_GRIFFIN = mob("cliff_griffin", Griffin::new, Griffin::createAttributes, MobCategory.CREATURE,
+			1.6f, 1.6f, GROUND, SURFACE, (type, level, reason, pos, random) -> SpawnRules.onBlocks(SpawnRules.ALPACA_SPAWNABLE_ON, type, level, reason, pos));
 
 	private ModEntities() {
 	}

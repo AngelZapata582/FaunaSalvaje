@@ -25,6 +25,8 @@ import com.bigdragon.faunasalvaje.client.model.CrystalMoleModel;
 import com.bigdragon.faunasalvaje.client.model.DeerModel;
 import com.bigdragon.faunasalvaje.client.model.DuneSerpentModel;
 import com.bigdragon.faunasalvaje.client.model.FieldMouseModel;
+import com.bigdragon.faunasalvaje.client.model.GriffinModel;
+import com.bigdragon.faunasalvaje.client.GriffinStaminaHud;
 import com.bigdragon.faunasalvaje.client.model.LanternbugModel;
 import com.bigdragon.faunasalvaje.client.model.OwlModel;
 import com.bigdragon.faunasalvaje.client.renderer.AlpacaRenderer;
@@ -37,6 +39,7 @@ import com.bigdragon.faunasalvaje.entity.Boar;
 import com.bigdragon.faunasalvaje.entity.Caiman;
 import com.bigdragon.faunasalvaje.entity.CrystalMole;
 import com.bigdragon.faunasalvaje.entity.Deer;
+import com.bigdragon.faunasalvaje.entity.Griffin;
 import com.bigdragon.faunasalvaje.entity.Owl;
 import com.bigdragon.faunasalvaje.entity.base.WildAnimal;
 import com.bigdragon.faunasalvaje.registry.ModEntities;
@@ -98,6 +101,15 @@ public class FaunaSalvajeClient implements ClientModInitializer {
 						s -> ARGB.colorFromFloat(1f, 0.55f, 0.55f, 0.55f)));
 		wild(ModEntities.DUNE_SERPENT, "dune_serpent", DuneSerpentModel::createBodyLayer, MeshTransformer.IDENTITY, DuneSerpentModel::new, 0.4f,
 				s -> texture("dune_serpent", "dune_serpent", s), SerpentSegments::extract, null);
+
+		// ---- Fase 3 ----
+		wild(ModEntities.CLIFF_GRIFFIN, "cliff_griffin", GriffinModel::createBodyLayer, GriffinModel.BABY_TRANSFORMER, GriffinModel::new, 1.0f,
+				s -> texture("cliff_griffin", "cliff_griffin", s), (Griffin e, WildAnimalRenderState s, float p) -> {
+					s.flying = e.isFlying();
+					s.saddled = e.isSaddled();
+					s.ridden = e.isVehicle();
+				}, null);
+		GriffinStaminaHud.init();
 
 		ModelLayerLocation[] alpaca = layers("alpaca", AlpacaModel::createBodyLayer, AlpacaModel.BABY_TRANSFORMER);
 		ModelLayerLocation[] fleece = layers("alpaca_fleece", AlpacaModel::createFleeceLayer, AlpacaModel.BABY_TRANSFORMER);

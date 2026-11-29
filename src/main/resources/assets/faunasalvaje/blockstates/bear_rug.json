@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "faunasalvaje:block/bear_rug"
+		},
+		"facing=east": {
+			"model": "faunasalvaje:block/bear_rug",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "faunasalvaje:block/bear_rug",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "faunasalvaje:block/bear_rug",
+			"y": 270
+		}
+	}
+}

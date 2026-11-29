@@ -38,6 +38,8 @@ public final class ModSpawns {
 		add(ModEntities.CRYSTAL_MOLE, MobCategory.CREATURE, 4, 1, 2, BiomeSelectors.foundInOverworld());
 		add(ModEntities.DUNE_SERPENT, MobCategory.CREATURE, 3, 1, 1, Biomes.DESERT, Biomes.BADLANDS, Biomes.ERODED_BADLANDS,
 				Biomes.WOODED_BADLANDS);
+		// Raro: el límite de población (1 en 48 bloques) hace el resto.
+		add(ModEntities.CLIFF_GRIFFIN, MobCategory.CREATURE, 1, 1, 1, Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS, Biomes.FROZEN_PEAKS, Biomes.SNOWY_SLOPES);
 	}
 
 	@SafeVarargs

@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"key": {
+		"P": "faunasalvaje:bear_pelt"
+	},
+	"pattern": [
+		"PP"
+	],
+	"result": {
+		"count": 1,
+		"id": "faunasalvaje:bear_rug"
+	}
+}

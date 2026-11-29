@@ -1,0 +1,228 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "minecraft:block/spruce_planks",
+		"wood": "minecraft:block/spruce_planks",
+		"antler": "faunasalvaje:block/antler_trophy"
+	},
+	"elements": [
+		{
+			"from": [
+				3,
+				4,
+				14
+			],
+			"to": [
+				13,
+				12,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3,
+						4,
+						13,
+						12
+					],
+					"texture": "#wood"
+				},
+				"east": {
+					"uv": [
+						0,
+						4,
+						2,
+						12
+					],
+					"texture": "#wood"
+				},
+				"west": {
+					"uv": [
+						0,
+						4,
+						2,
+						12
+					],
+					"texture": "#wood"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						13,
+						2
+					],
+					"texture": "#wood"
+				},
+				"down": {
+					"uv": [
+						3,
+						0,
+						13,
+						2
+					],
+					"texture": "#wood"
+				}
+			}
+		},
+		{
+			"from": [
+				6,
+				6,
+				11
+			],
+			"to": [
+				10,
+				10,
+				14
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						4,
+						4
+					],
+					"texture": "#antler"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						3,
+						4
+					],
+					"texture": "#antler"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						3,
+						4
+					],
+					"texture": "#antler"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						4,
+						3
+					],
+					"texture": "#antler"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						4,
+						3
+					],
+					"texture": "#antler"
+				}
+			}
+		},
+		{
+			"from": [
+				2,
+				9,
+				12
+			],
+			"to": [
+				6,
+				15,
+				13
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						0,
+						8,
+						6
+					],
+					"texture": "#antler"
+				},
+				"south": {
+					"uv": [
+						4,
+						0,
+						8,
+						6
+					],
+					"texture": "#antler"
+				},
+				"east": {
+					"uv": [
+						4,
+						0,
+						5,
+						6
+					],
+					"texture": "#antler"
+				},
+				"west": {
+					"uv": [
+						4,
+						0,
+						5,
+						6
+					],
+					"texture": "#antler"
+				}
+			}
+		},
+		{
+			"from": [
+				10,
+				9,
+				12
+			],
+			"to": [
+				14,
+				15,
+				13
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						8,
+						0,
+						12,
+						6
+					],
+					"texture": "#antler"
+				},
+				"south": {
+					"uv": [
+						8,
+						0,
+						12,
+						6
+					],
+					"texture": "#antler"
+				},
+				"east": {
+					"uv": [
+						8,
+						0,
+						9,
+						6
+					],
+					"texture": "#antler"
+				},
+				"west": {
+					"uv": [
+						8,
+						0,
+						9,
+						6
+					],
+					"texture": "#antler"
+				}
+			}
+		}
+	]
+}

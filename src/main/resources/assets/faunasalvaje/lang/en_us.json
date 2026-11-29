@@ -86,5 +86,21 @@
 	"item.faunasalvaje.alpaca_spawn_egg": "Alpaca Spawn Egg",
 	"item.faunasalvaje.lanternbug_spawn_egg": "Lanternbug Spawn Egg",
 	"item.faunasalvaje.crystal_mole_spawn_egg": "Crystal Mole Spawn Egg",
-	"item.faunasalvaje.dune_serpent_spawn_egg": "Dune Serpent Spawn Egg"
+	"item.faunasalvaje.dune_serpent_spawn_egg": "Dune Serpent Spawn Egg",
+	"entity.faunasalvaje.cliff_griffin": "Cliff Griffin",
+	"item.faunasalvaje.cliff_griffin_spawn_egg": "Cliff Griffin Spawn Egg",
+	"item.faunasalvaje.griffin_saddle": "Griffin Saddle",
+	"block.faunasalvaje.griffin_egg": "Griffin Egg",
+	"item.faunasalvaje.griffin_elytra": "Griffin Elytra",
+	"item.faunasalvaje.silent_arrow": "Silent Arrow",
+	"item.faunasalvaje.bear_pelt_helmet": "Bear Pelt Hood",
+	"item.faunasalvaje.bear_pelt_chestplate": "Bear Pelt Coat",
+	"item.faunasalvaje.bear_pelt_leggings": "Bear Pelt Trousers",
+	"item.faunasalvaje.bear_pelt_boots": "Bear Pelt Boots",
+	"block.faunasalvaje.bear_rug": "Bear Rug",
+	"block.faunasalvaje.antler_trophy": "Antler Trophy",
+	"subtitles.faunasalvaje.cliff_griffin.ambient": "Griffin calls",
+	"subtitles.faunasalvaje.cliff_griffin.screech": "Griffin screeches",
+	"subtitles.faunasalvaje.cliff_griffin.hurt": "Griffin hurts",
+	"subtitles.faunasalvaje.cliff_griffin.death": "Griffin dies"
 }

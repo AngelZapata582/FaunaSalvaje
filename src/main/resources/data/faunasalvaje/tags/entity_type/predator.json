@@ -2,7 +2,7 @@
 	"values": [
 		"faunasalvaje:brown_bear",
 		"faunasalvaje:caiman",
-		{ "id": "faunasalvaje:cliff_griffin", "required": false },
+		"faunasalvaje:cliff_griffin",
 		"faunasalvaje:dune_serpent",
 		"faunasalvaje:owl",
 		"minecraft:wolf",

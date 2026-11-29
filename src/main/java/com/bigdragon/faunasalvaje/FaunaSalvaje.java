@@ -12,6 +12,7 @@ import com.bigdragon.faunasalvaje.config.FaunaConfig;
 import com.bigdragon.faunasalvaje.registry.ModBlocks;
 import com.bigdragon.faunasalvaje.registry.ModComponents;
 import com.bigdragon.faunasalvaje.registry.ModEntities;
+import com.bigdragon.faunasalvaje.registry.ModEvents;
 import com.bigdragon.faunasalvaje.registry.ModItems;
 import com.bigdragon.faunasalvaje.registry.ModLoot;
 import com.bigdragon.faunasalvaje.registry.ModSounds;
@@ -35,6 +36,8 @@ public class FaunaSalvaje implements ModInitializer {
 		ModItems.init();
 		ModSpawns.init();
 		ModLoot.init();
+		ModEvents.init();
+		com.bigdragon.faunasalvaje.ecosystem.VanillaHunters.init();
 		FaunaCommands.init();
 	}
 }

@@ -1,0 +1,19 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "faunasalvaje:bear_pelt"
+			}
+		],
+		"humanoid_baby": [
+			{
+				"texture": "faunasalvaje:bear_pelt"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "faunasalvaje:bear_pelt"
+			}
+		]
+	}
+}

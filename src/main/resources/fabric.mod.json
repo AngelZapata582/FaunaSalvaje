@@ -17,6 +17,9 @@
 			"com.bigdragon.faunasalvaje.FaunaSalvajeClient"
 		]
 	},
+	"mixins": [
+		"faunasalvaje.mixins.json"
+	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",
